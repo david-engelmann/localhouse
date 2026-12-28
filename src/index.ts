@@ -113,13 +113,21 @@ export default {
 
     if (host === "pipesql.localhouse.dev") {
       const rewrittenPath =
-        url.pathname === "/" ? "/pipesql/" : `/pipesql${url.pathname}`;
+        url.pathname === "/" || url.pathname === "/index.html"
+          ? "/pipesql/index.html"
+          : `/pipesql${url.pathname}`;
       const assetUrl = new URL(rewrittenPath + url.search, url.origin);
-      const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      const assetResp = await env.ASSETS.fetch(
+        new Request(assetUrl.toString(), { method: request.method, headers: request.headers })
+      );
       return withSecurityHeaders(assetResp);
     }
 
-    const resp = await env.ASSETS.fetch(request);
+    const apexPath = url.pathname === "/" ? "/index.html" : url.pathname;
+    const apexUrl = new URL(apexPath + url.search, url.origin);
+    const resp = await env.ASSETS.fetch(
+      new Request(apexUrl.toString(), { method: request.method, headers: request.headers })
+    );
     return withSecurityHeaders(resp);
   },
 };
