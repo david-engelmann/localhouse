@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Typecheck, Test, Installer Lint & Dry-Run Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Validate WASM bundle exists
+        run: |
+          test -s public/pipesql/pkg/pipesql_wasm.js
+          test -s public/pipesql/pkg/pipesql_wasm_bg.wasm
+      - name: Dry-run Cloudflare Worker deploy
+        run: npx wrangler deploy --dry-run

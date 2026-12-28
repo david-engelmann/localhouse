@@ -1,0 +1,21 @@
+{
+  "name": "localhouse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "localhouse.dev flagship site, pipesql WASM playground, get.localhouse.dev installer Worker, and Cloudflare edge router for the local lakehouse suite.",
+  "type": "module",
+  "scripts": {
+    "build:wasm": "wasm-pack build --target web --release --out-dir ../../public/pipesql/pkg wasm/pipesql-wasm && rm -f public/pipesql/pkg/.gitignore public/pipesql/pkg/README.md public/pipesql/pkg/package.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.177.0"
+  }
+}

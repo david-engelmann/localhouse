@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+dist/
+wasm/pipesql-wasm/target/
+.DS_Store
+*.log
+.dev.vars

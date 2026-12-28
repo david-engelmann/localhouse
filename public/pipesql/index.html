@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipe SQL WASM Playground — pipesql.localhouse.dev</title>
+  <meta name="description" content="Live in-browser WebAssembly compiler, formatter, and dialect validator for Databricks SQL and GoogleSQL Pipe Syntax (|>) powered by Rust pipesql-core." />
+  <meta property="og:title" content="Pipe SQL WASM Playground — pipesql.localhouse.dev" />
+  <meta property="og:description" content="Compile, format, and validate Databricks SQL & GoogleSQL |> pipe syntax in milliseconds right in your browser via Rust + WebAssembly." />
+  <meta property="og:image" content="https://localhouse.dev/assets/og-card.png" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #121318;
+      --panel-alt: #181920;
+      --code: #0b0c10;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    code, pre, textarea { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; color: var(--text); text-decoration: none; }
+    .pill {
+      font-family: "SF Mono", Menlo, monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .pill.warn { background: var(--accent-soft); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
+    .nav-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .nav-right a {
+      color: var(--muted); text-decoration: none; border: 1px solid var(--border-strong);
+      padding: 5px 10px; border-radius: 7px; font-weight: 600;
+    }
+    .nav-right a:hover { color: #fff; border-color: var(--muted); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 12px 22px; background: #0d0e12; border-bottom: 1px solid var(--border);
+    }
+    .ctrl { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+    select, button {
+      background: var(--panel-alt); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 7px;
+      padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--muted); }
+    button.primary { background: var(--accent); border-color: #fb923c; color: #fff; }
+    button.tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
+
+    .presets {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 9px 22px; border-bottom: 1px solid var(--border); background: var(--bg);
+      font-size: 0.76rem; color: var(--dim);
+    }
+    .presets button { padding: 4px 9px; font-size: 0.74rem; color: #d4d4d8; }
+
+    .split {
+      flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      padding: 16px 22px; min-height: 520px;
+    }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden; min-height: 440px;
+    }
+    .pane-head {
+      padding: 10px 14px; background: var(--panel-alt); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.8rem; color: var(--muted); font-weight: 650;
+    }
+    textarea#input {
+      flex: 1; width: 100%; resize: none; border: none; outline: none;
+      background: var(--code); color: #f4f4f5;
+      padding: 18px; font-size: 0.9rem; line-height: 1.65;
+    }
+    pre#output {
+      flex: 1; margin: 0; padding: 18px; overflow: auto;
+      background: var(--code); color: #6ee7b7; font-size: 0.88rem; line-height: 1.62;
+      white-space: pre-wrap;
+    }
+    pre#output.err { color: #fecaca; background: #140b0c; }
+    .out-tabs { display: flex; gap: 6px; }
+    .out-tabs button { padding: 4px 9px; font-size: 0.74rem; }
+    .status-bar {
+      padding: 8px 14px; border-top: 1px solid var(--border); background: #0d0e12;
+      font-family: "SF Mono", Menlo, monospace; font-size: 0.74rem; color: var(--dim);
+      display: flex; justify-content: space-between; gap: 10px;
+    }
+    .status-bar.ok { color: #6ee7b7; }
+    .status-bar.err { color: var(--err); }
+    footer {
+      padding: 10px 22px; border-top: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <a class="brand" href="https://localhouse.dev">localhouse.dev</a>
+      <span style="color:#52525b;">/</span>
+      <strong style="font-size:0.98rem;">pipesql</strong>
+      <span class="pill" id="wasm-status">Loading WASM&hellip;</span>
+    </div>
+    <div class="nav-right">
+      <a href="https://localhouse.dev">All Tools</a>
+      <a href="https://zerobus.localhouse.dev/demo.html">Zerobus Demo</a>
+      <a href="https://crates.io/crates/pipesql-cli">crates.io</a>
+      <a href="https://github.com/david-engelmann/pipesql-rs">GitHub</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="ctrl">Source Dialect
+      <select id="src-dialect">
+        <option value="databricks">Databricks SQL</option>
+        <option value="googlesql">GoogleSQL</option>
+      </select>
+    </label>
+    <label class="ctrl">Target SQL
+      <select id="tgt-dialect">
+        <option value="datafusion">DataFusion</option>
+        <option value="duckdb">DuckDB</option>
+        <option value="ansi">ANSI</option>
+      </select>
+    </label>
+    <label class="ctrl" style="cursor:pointer;">
+      <input type="checkbox" id="pretty" checked /> Pretty
+    </label>
+    <button id="btn-format">Format |&gt;</button>
+    <button class="primary" id="btn-copy">Copy Output</button>
+    <span class="pill warn" id="timing" style="margin-left:auto;">—</span>
+  </div>
+
+  <div class="presets">
+    <span>Examples:</span>
+    <button data-preset="telemetry">Telemetry Rollup</button>
+    <button data-preset="drop">Drop &amp; Extend</button>
+    <button data-preset="distinct">SELECT DISTINCT</button>
+    <button data-preset="rename">RENAME (GoogleSQL vs Databricks)</button>
+    <button data-preset="join">Window + Order</button>
+  </div>
+
+  <main class="split">
+    <section class="pane">
+      <div class="pane-head">
+        <span>Pipe SQL Input (<code>|&gt;</code>)</span>
+        <span id="stage-count">0 stages</span>
+      </div>
+      <textarea id="input" spellcheck="false">FROM main.telemetry.events
+|> WHERE verdict = 'PASS' AND latency_ms > 5
+|> EXTEND latency_ms / 1000.0 AS latency_sec
+|> AGGREGATE count(*) AS event_count, avg(latency_ms) AS avg_ms GROUP BY agent_id
+|> ORDER BY event_count DESC
+|> LIMIT 10</textarea>
+      <div class="status-bar" id="in-status"><span>Edit any query — compiles locally in Rust + WebAssembly</span><span>Zero server round-trips</span></div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <div class="out-tabs">
+          <button class="tab-btn active" data-out="sql">Compiled SQL</button>
+          <button class="tab-btn" data-out="formatted">Formatted |&gt;</button>
+          <button class="tab-btn" data-out="ast">AST JSON</button>
+        </div>
+        <span id="out-label">DataFusion SQL</span>
+      </div>
+      <pre id="output">Initializing pipesql-core WebAssembly module…</pre>
+      <div class="status-bar" id="out-status"><span>Ready</span><span>pipesql-core v0.2.2</span></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Install CLI: <code>curl -fsSL https://get.localhouse.dev/pipesql | sh</code> or <code>cargo binstall pipesql-cli</code></span>
+    <span>MIT License &middot; <a href="https://localhouse.dev">localhouse.dev</a> &middot; Not affiliated with or endorsed by Databricks.</span>
+  </footer>
+
+  <script type="module">
+    import init, { compile_pipe_sql, format_pipe_sql } from "./pkg/pipesql_wasm.js";
+
+    const PRESETS = {
+      telemetry: {
+        src: "databricks",
+        sql: `FROM main.telemetry.events\n|> WHERE verdict = 'PASS' AND latency_ms > 5\n|> EXTEND latency_ms / 1000.0 AS latency_sec\n|> AGGREGATE count(*) AS event_count, avg(latency_ms) AS avg_ms GROUP BY agent_id\n|> ORDER BY event_count DESC\n|> LIMIT 10`,
+      },
+      drop: {
+        src: "databricks",
+        sql: `FROM events\n|> WHERE status = 'DENY'\n|> DROP ts_epoch\n|> EXTEND upper(agent_id) AS agent_upper\n|> LIMIT 25`,
+      },
+      distinct: {
+        src: "databricks",
+        sql: `FROM main.telemetry.events\n|> SELECT DISTINCT agent_id, tool_name\n|> ORDER BY agent_id`,
+      },
+      rename: {
+        src: "databricks",
+        sql: `FROM events\n|> RENAME latency_ms AS duration_ms\n|> ORDER BY duration_ms DESC`,
+      },
+      join: {
+        src: "databricks",
+        sql: `FROM main.commerce.orders\n|> WHERE status = 'CAPTURED'\n|> AGGREGATE sum(amount_usd) AS gross_usd, count(*) AS orders GROUP BY region\n|> ORDER BY gross_usd DESC`,
+      },
+    };
+
+    let outMode = "sql";
+    let lastResult = null;
+    let ready = false;
+
+    const inputEl = document.getElementById("input");
+    const srcEl = document.getElementById("src-dialect");
+    const tgtEl = document.getElementById("tgt-dialect");
+    const prettyEl = document.getElementById("pretty");
+    const outEl = document.getElementById("output");
+    const outLabelEl = document.getElementById("out-label");
+    const outStatusEl = document.getElementById("out-status");
+    const stageEl = document.getElementById("stage-count");
+    const timingEl = document.getElementById("timing");
+    const wasmPill = document.getElementById("wasm-status");
+
+    function renderOutput() {
+      if (!lastResult) return;
+      if (outMode === "sql") {
+        outLabelEl.textContent = `${tgtEl.options[tgtEl.selectedIndex].text} SQL`;
+        if (lastResult.ok) {
+          outEl.className = "";
+          outEl.textContent = lastResult.sql ?? "";
+        } else {
+          outEl.className = "err";
+          outEl.textContent = lastResult.error ?? "Compilation error";
+        }
+      } else if (outMode === "formatted") {
+        outLabelEl.textContent = "Formatted Pipe SQL";
+        outEl.className = lastResult.formatted ? "" : "err";
+        outEl.textContent = lastResult.formatted ?? lastResult.error ?? "";
+      } else {
+        outLabelEl.textContent = "Parsed AST (JSON)";
+        outEl.className = lastResult.ast_json ? "" : "err";
+        outEl.textContent = lastResult.ast_json ?? lastResult.error ?? "";
+      }
+    }
+
+    function runCompile() {
+      if (!ready) return;
+      const t0 = performance.now();
+      const raw = compile_pipe_sql(inputEl.value, srcEl.value, tgtEl.value, prettyEl.checked);
+      const dt = performance.now() - t0;
+      lastResult = JSON.parse(raw);
+      timingEl.textContent = `${dt.toFixed(2)} ms`;
+      stageEl.textContent = `${lastResult.stage_count ?? 0} stage(s)`;
+      if (lastResult.ok) {
+        outStatusEl.className = "status-bar ok";
+        outStatusEl.innerHTML = `<span>&#10003; Valid ${srcEl.value} Pipe SQL</span><span>pipesql-core v0.2.2</span>`;
+      } else {
+        outStatusEl.className = "status-bar err";
+        outStatusEl.innerHTML = `<span>&#10007; Dialect / parse error</span><span>switch dialect or fix syntax</span>`;
+      }
+      renderOutput();
+    }
+
+    inputEl.addEventListener("input", runCompile);
+    srcEl.addEventListener("change", runCompile);
+    tgtEl.addEventListener("change", runCompile);
+    prettyEl.addEventListener("change", runCompile);
+
+    document.getElementById("btn-format").addEventListener("click", () => {
+      if (!ready) return;
+      const res = JSON.parse(format_pipe_sql(inputEl.value));
+      if (res.ok && res.formatted) {
+        inputEl.value = res.formatted;
+        runCompile();
+      }
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(outEl.textContent);
+      e.target.textContent = "Copied!";
+      setTimeout(() => (e.target.textContent = "Copy Output"), 1200);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        outMode = btn.dataset.out;
+        renderOutput();
+      });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        srcEl.value = p.src;
+        inputEl.value = p.sql;
+        runCompile();
+      });
+    });
+
+    init().then(() => {
+      ready = true;
+      wasmPill.textContent = "WASM Ready";
+      runCompile();
+    }).catch((err) => {
+      wasmPill.textContent = "WASM Failed";
+      wasmPill.className = "pill warn";
+      outEl.className = "err";
+      outEl.textContent = String(err);
+    });
+  </script>
+</body>
+</html>

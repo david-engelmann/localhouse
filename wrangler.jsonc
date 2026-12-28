@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "localhouse",
+  "account_id": "ef2cbe01cc130b45a59d76162d75145e",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "localhouse.dev", "custom_domain": true },
+    { "pattern": "www.localhouse.dev", "custom_domain": true },
+    { "pattern": "get.localhouse.dev", "custom_domain": true },
+    { "pattern": "zerobus.localhouse.dev", "custom_domain": true },
+    { "pattern": "lakewatch.localhouse.dev", "custom_domain": true },
+    { "pattern": "opensharing.localhouse.dev", "custom_domain": true },
+    { "pattern": "icegauge.localhouse.dev", "custom_domain": true },
+    { "pattern": "pipesql.localhouse.dev", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
