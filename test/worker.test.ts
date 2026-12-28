@@ -53,7 +53,7 @@ describe("localhouse edge router", () => {
     const env: Env = { ASSETS: assets };
 
     const root = await worker.fetch(new Request("https://pipesql.localhouse.dev/"), env);
-    expect(await root.text()).toBe("ASSET:/pipesql/index.html");
+    expect(await root.text()).toBe("ASSET:/pipesql/");
 
     const wasm = await worker.fetch(
       new Request("https://pipesql.localhouse.dev/pkg/pipesql_wasm_bg.wasm"),

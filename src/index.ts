@@ -113,7 +113,7 @@ export default {
 
     if (host === "pipesql.localhouse.dev") {
       const rewrittenPath =
-        url.pathname === "/" ? "/pipesql/index.html" : `/pipesql${url.pathname}`;
+        url.pathname === "/" ? "/pipesql/" : `/pipesql${url.pathname}`;
       const assetUrl = new URL(rewrittenPath + url.search, url.origin);
       const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
       return withSecurityHeaders(assetResp);
