@@ -74,8 +74,12 @@ describe("localhouse edge router", () => {
     expect(resolveTools("/zerobus")?.[0].id).toBe("zerobusd");
     expect(resolveTools("/pipesql-cli")?.[0].id).toBe("pipesql");
     expect(resolveTools("/opensharing-cli")?.[0].id).toBe("opensharing");
+    expect(resolveTools("/icegauge-cli")?.[0].id).toBe("icegauge");
     expect(resolveTools("/lakewatch-local")?.[0].id).toBe("lakewatch");
+    expect(resolveTools("/lw-cli")?.[0].id).toBe("lakewatch");
     expect(resolveTools("/unknown")).toBeNull();
+    expect(TOOLS.find((t) => t.id === "icegauge")?.crate).toBe("icegauge-cli");
+    expect(TOOLS.find((t) => t.id === "lakewatch")?.crate).toBe("lw-cli");
   });
 
   it("rewrites GitHub Pages redirect headers back to custom subdomain", async () => {

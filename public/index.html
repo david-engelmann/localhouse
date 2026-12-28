@@ -247,7 +247,7 @@
         <div class="install-tabs">
           <button class="install-tab active" data-cmd="curl -fsSL https://get.localhouse.dev | sh">Install All (curl)</button>
           <button class="install-tab" data-cmd="curl -fsSL https://get.localhouse.dev/zerobusd | sh">Single Binary</button>
-          <button class="install-tab" data-cmd="cargo binstall zerobusd pipesql-cli opensharing-cli icegauge lakewatch-local">cargo-binstall</button>
+          <button class="install-tab" data-cmd="cargo binstall zerobusd pipesql-cli opensharing-cli icegauge-cli lw-cli">cargo-binstall</button>
           <button class="install-tab" data-cmd="docker pull ghcr.io/david-engelmann/zerobus-local:latest">Docker (GHCR)</button>
         </div>
         <div class="install-cmd">
@@ -320,7 +320,7 @@
           <div class="tool-links">
             <a class="primary-link" href="https://icegauge.localhouse.dev">Matrix &amp; Site</a>
             <a href="https://github.com/david-engelmann/icegauge">GitHub</a>
-            <a href="https://crates.io/crates/icegauge">crates.io</a>
+            <a href="https://crates.io/crates/icegauge-cli">crates.io</a>
           </div>
         </article>
 
@@ -333,7 +333,7 @@
           <div class="tool-links">
             <a class="primary-link" href="https://lakewatch.localhouse.dev">Site</a>
             <a href="https://github.com/david-engelmann/lakewatch-local">GitHub</a>
-            <a href="https://crates.io/crates/lakewatch-local">crates.io</a>
+            <a href="https://crates.io/crates/lw-cli">crates.io</a>
           </div>
         </article>
 
@@ -451,7 +451,7 @@ zerobusd serve
         title: "Compile & run Databricks |> Pipe SQL locally",
         desc: "pipesql.localhouse.dev · zero JVM required",
         code: `curl -fsSL https://get.localhouse.dev/pipesql | sh
-pipesql compile --target duckdb <<'SQL'
+pipesql compile --dialect duckdb <<'SQL'
 FROM delta_scan('.zerobus-data/main/telemetry/events')
 |> WHERE verdict = 'PASS'
 |> AGGREGATE count(*) AS n, avg(latency_ms) AS avg_ms GROUP BY agent_id

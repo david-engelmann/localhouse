@@ -50,10 +50,10 @@ export const TOOLS: ToolSpec[] = [
   },
   {
     id: "icegauge",
-    alias: "icegauge",
+    alias: "icegauge-cli",
     binary: "icegauge",
     repo: "david-engelmann/icegauge",
-    crate: "icegauge",
+    crate: "icegauge-cli",
     checksumMode: "per-file",
     assetPrefix: "icegauge",
     version: "v0.2.2",
@@ -65,7 +65,7 @@ export const TOOLS: ToolSpec[] = [
     alias: "lakewatch-local",
     binary: "lakewatch-local",
     repo: "david-engelmann/lakewatch-local",
-    crate: "lakewatch-local",
+    crate: "lw-cli",
     checksumMode: "sums-txt",
     assetPrefix: "lakewatch-local",
     version: "v0.2.2",
@@ -80,7 +80,11 @@ export function resolveTools(pathname: string): ToolSpec[] | null {
     return TOOLS;
   }
   const found = TOOLS.find(
-    (t) => t.id === slug || t.alias === slug || t.binary === slug
+    (t) =>
+      t.id === slug ||
+      t.alias === slug ||
+      t.binary === slug ||
+      t.crate === slug
   );
   return found ? [found] : null;
 }
