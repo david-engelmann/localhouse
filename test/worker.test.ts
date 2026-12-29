@@ -48,29 +48,41 @@ describe("localhouse edge router", () => {
     expect(missing.status).toBe(404);
   });
 
-  it("rewrites pipesql.localhouse.dev to /pipesql assets", async () => {
-    const assets = mockAssets();
-    const env: Env = { ASSETS: assets };
+  it("serves unified SPA shell for apex and product subdomains", async () => {
+    const env: Env = { ASSETS: mockAssets() };
+    for (const u of [
+      "https://localhouse.dev/",
+      "https://localhouse.dev/sandbox",
+      "https://pipesql.localhouse.dev/",
+      "https://zerobus.localhouse.dev/",
+      "https://zerobus.localhouse.dev/demo.html",
+      "https://icegauge.localhouse.dev/",
+      "https://lakewatch.localhouse.dev/",
+      "https://opensharing.localhouse.dev/",
+    ]) {
+      const resp = await worker.fetch(new Request(u), env);
+      expect(resp.status).toBe(200);
+      expect(await resp.text()).toBe("ASSET:/index.html");
+      expect(resp.headers.get("x-content-type-options")).toBe("nosniff");
+    }
+  });
 
-    const root = await worker.fetch(new Request("https://pipesql.localhouse.dev/"), env);
-    expect(await root.text()).toBe("ASSET:/pipesql/index.html");
-
+  it("serves static WASM and assets directly", async () => {
+    const env: Env = { ASSETS: mockAssets() };
     const wasm = await worker.fetch(
-      new Request("https://pipesql.localhouse.dev/pkg/pipesql_wasm_bg.wasm"),
+      new Request("https://pipesql.localhouse.dev/pipesql/pkg/pipesql_wasm_bg.wasm"),
       env
     );
     expect(await wasm.text()).toBe("ASSET:/pipesql/pkg/pipesql_wasm_bg.wasm");
+
+    const legacyWasm = await worker.fetch(
+      new Request("https://pipesql.localhouse.dev/pkg/pipesql_wasm_bg.wasm"),
+      env
+    );
+    expect(await legacyWasm.text()).toBe("ASSET:/pipesql/pkg/pipesql_wasm_bg.wasm");
   });
 
-  it("serves flagship localhouse.dev directly from ASSETS", async () => {
-    const env: Env = { ASSETS: mockAssets() };
-    const resp = await worker.fetch(new Request("https://localhouse.dev/index.html"), env);
-    expect(resp.status).toBe(200);
-    expect(await resp.text()).toBe("ASSET:/index.html");
-    expect(resp.headers.get("x-content-type-options")).toBe("nosniff");
-  });
-
-  it("resolves tool aliases cleanly", () => {
+  it("resolves tool aliases and real crate names cleanly", () => {
     expect(resolveTools("/zerobus")?.[0].id).toBe("zerobusd");
     expect(resolveTools("/pipesql-cli")?.[0].id).toBe("pipesql");
     expect(resolveTools("/opensharing-cli")?.[0].id).toBe("opensharing");
@@ -82,22 +94,21 @@ describe("localhouse edge router", () => {
     expect(TOOLS.find((t) => t.id === "lakewatch")?.crate).toBe("lw-cli");
   });
 
-  it("rewrites GitHub Pages redirect headers back to custom subdomain", async () => {
+  it("proxies icegauge /reports/* to GitHub Pages raw reports", async () => {
     const origFetch = globalThis.fetch;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(null, {
-          status: 301,
-          headers: { location: "https://david-engelmann.github.io/zerobus-local/demo/" },
-        })
-      )
-    );
+    const mockFetch = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
+    vi.stubGlobal("fetch", mockFetch);
     try {
       const env: Env = { ASSETS: mockAssets() };
-      const resp = await worker.fetch(new Request("https://zerobus.localhouse.dev/demo"), env);
-      expect(resp.status).toBe(301);
-      expect(resp.headers.get("location")).toBe("https://zerobus.localhouse.dev/demo/");
+      const resp = await worker.fetch(
+        new Request("https://icegauge.localhouse.dev/reports/databricks-uc-results.json"),
+        env
+      );
+      expect(resp.status).toBe(200);
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://david-engelmann.github.io/icegauge/reports/databricks-uc-results.json",
+        expect.anything()
+      );
     } finally {
       vi.stubGlobal("fetch", origFetch);
     }

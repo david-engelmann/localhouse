@@ -5,12 +5,15 @@ export function compile_pipe_sql(input: string, source_dialect: string, target_d
 
 export function format_pipe_sql(input: string): string;
 
+export function rewrite_pipe_sql(input: string, source_dialect: string): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly compile_pipe_sql: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly format_pipe_sql: (a: number, b: number) => [number, number];
+    readonly rewrite_pipe_sql: (a: number, b: number, c: number, d: number) => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

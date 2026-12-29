@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, Test, Installer Lint & Dry-Run Deploy
+    name: Typecheck, Test, Build & Dry-Run Deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,13 +17,15 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
-      - name: Typecheck
+      - name: Typecheck (Worker + Web Studio)
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Validate WASM bundle exists
+      - name: Build Vite frontend studio
+        run: npm run build
+      - name: Validate WASM bundle exists in dist
         run: |
-          test -s public/pipesql/pkg/pipesql_wasm.js
-          test -s public/pipesql/pkg/pipesql_wasm_bg.wasm
+          test -s dist/pipesql/pkg/pipesql_wasm.js
+          test -s dist/pipesql/pkg/pipesql_wasm_bg.wasm
       - name: Dry-run Cloudflare Worker deploy
         run: npx wrangler deploy --dry-run

@@ -20,8 +20,8 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
-      - name: Typecheck & test
-        run: npm run typecheck && npm test
+      - name: Typecheck, test & build
+        run: npm run typecheck && npm test && npm run build
       - name: Deploy Worker & Static Assets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

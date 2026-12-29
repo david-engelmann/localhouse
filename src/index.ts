@@ -4,24 +4,10 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
-const PAGES_PROXY_MAP: Record<string, { origin: string; basePath: string }> = {
-  "zerobus.localhouse.dev": {
-    origin: "https://david-engelmann.github.io",
-    basePath: "/zerobus-local",
-  },
-  "lakewatch.localhouse.dev": {
-    origin: "https://david-engelmann.github.io",
-    basePath: "/lakewatch-local",
-  },
-  "opensharing.localhouse.dev": {
-    origin: "https://david-engelmann.github.io",
-    basePath: "/opensharing-rs",
-  },
-  "icegauge.localhouse.dev": {
-    origin: "https://david-engelmann.github.io",
-    basePath: "/icegauge",
-  },
-};
+const STATIC_EXT_RE = /\.(?:js|mjs|css|wasm|png|jpe?g|gif|svg|webp|ico|json|woff2?|ttf|map|txt)$/i;
+
+const ICEGAUGE_REPORTS_ORIGIN = "https://david-engelmann.github.io";
+const ICEGAUGE_REPORTS_BASE = "/icegauge";
 
 function withSecurityHeaders(response: Response, extraCache?: string): Response {
   const headers = new Headers(response.headers);
@@ -41,51 +27,31 @@ function withSecurityHeaders(response: Response, extraCache?: string): Response 
   });
 }
 
-async function proxyGitHubPages(
-  request: Request,
-  host: string,
-  target: { origin: string; basePath: string }
-): Promise<Response> {
+async function proxyIcegaugeReports(request: Request): Promise<Response> {
   const reqUrl = new URL(request.url);
-  const path = reqUrl.pathname.startsWith("/")
-    ? reqUrl.pathname
-    : `/${reqUrl.pathname}`;
   const upstreamUrl = new URL(
-    `${target.basePath}${path}${reqUrl.search}`,
-    target.origin
+    `${ICEGAUGE_REPORTS_BASE}${reqUrl.pathname}${reqUrl.search}`,
+    ICEGAUGE_REPORTS_ORIGIN
   );
-
   const upstreamResp = await fetch(upstreamUrl.toString(), {
     method: request.method,
     headers: {
       accept: request.headers.get("accept") ?? "*/*",
-      "user-agent": "localhouse-edge-router/0.1",
+      "user-agent": "localhouse-edge-router/0.2",
     },
     redirect: "manual",
   });
-
-  // Rewrite GitHub Pages trailing-slash redirects back to the custom subdomain.
-  const location = upstreamResp.headers.get("location");
-  if (location && upstreamResp.status >= 300 && upstreamResp.status < 400) {
-    const locUrl = new URL(location, upstreamUrl);
-    if (
-      locUrl.origin === target.origin &&
-      locUrl.pathname.startsWith(target.basePath)
-    ) {
-      const stripped =
-        locUrl.pathname.slice(target.basePath.length) || "/";
-      const rewritten = new Headers(upstreamResp.headers);
-      rewritten.set("location", `https://${host}${stripped}${locUrl.search}`);
-      return withSecurityHeaders(
-        new Response(null, {
-          status: upstreamResp.status,
-          headers: rewritten,
-        })
-      );
-    }
-  }
-
   return withSecurityHeaders(upstreamResp, "public, max-age=300");
+}
+
+function serveSpaShell(request: Request, url: URL, env: Env): Promise<Response> {
+  const shellUrl = new URL("/index.html", url.origin);
+  return env.ASSETS.fetch(
+    new Request(shellUrl.toString(), {
+      method: request.method,
+      headers: request.headers,
+    })
+  ).then((resp) => withSecurityHeaders(resp, "public, max-age=60"));
 }
 
 export default {
@@ -106,28 +72,35 @@ export default {
       return withSecurityHeaders(handleInstallerRequest(request));
     }
 
-    const proxyTarget = PAGES_PROXY_MAP[host];
-    if (proxyTarget) {
-      return proxyGitHubPages(request, host, proxyTarget);
+    // Preserve raw downloadable Iceberg conformance reports on icegauge.localhouse.dev/reports/*
+    if (
+      host === "icegauge.localhouse.dev" &&
+      url.pathname.startsWith("/reports/")
+    ) {
+      return proxyIcegaugeReports(request);
     }
 
-    if (host === "pipesql.localhouse.dev") {
-      const rewrittenPath =
-        url.pathname === "/" || url.pathname === "/index.html"
-          ? "/pipesql/index.html"
-          : `/pipesql${url.pathname}`;
-      const assetUrl = new URL(rewrittenPath + url.search, url.origin);
+    // Serve real static assets (JS, CSS, WASM, images, fonts, JSON) directly.
+    if (STATIC_EXT_RE.test(url.pathname)) {
+      // Allow /pipesql/pkg/... or /pkg/... on pipesql.localhouse.dev
+      const assetPath =
+        host === "pipesql.localhouse.dev" && url.pathname.startsWith("/pkg/")
+          ? `/pipesql${url.pathname}`
+          : url.pathname;
+      const assetUrl = new URL(assetPath + url.search, url.origin);
       const assetResp = await env.ASSETS.fetch(
-        new Request(assetUrl.toString(), { method: request.method, headers: request.headers })
+        new Request(assetUrl.toString(), {
+          method: request.method,
+          headers: request.headers,
+        })
       );
-      return withSecurityHeaders(assetResp);
+      const cache = url.pathname.endsWith(".wasm")
+        ? "public, max-age=3600"
+        : "public, max-age=300";
+      return withSecurityHeaders(assetResp, cache);
     }
 
-    const apexPath = url.pathname === "/" ? "/index.html" : url.pathname;
-    const apexUrl = new URL(apexPath + url.search, url.origin);
-    const resp = await env.ASSETS.fetch(
-      new Request(apexUrl.toString(), { method: request.method, headers: request.headers })
-    );
-    return withSecurityHeaders(resp);
+    // Every product hostname & SPA route renders the unified React flagship studio shell.
+    return serveSpaShell(request, url, env);
   },
 };

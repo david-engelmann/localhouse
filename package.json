@@ -6,16 +6,37 @@
   "type": "module",
   "scripts": {
     "build:wasm": "wasm-pack build --target web --release --out-dir ../../public/pipesql/pkg wasm/pipesql-wasm && rm -f public/pipesql/pkg/.gitignore public/pipesql/pkg/README.md public/pipesql/pkg/package.json",
-    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "dev": "wrangler dev",
+    "dev": "vite",
+    "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
     "deploy:dry-run": "wrangler deploy --dry-run"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
+    "vite": "^7.3.8",
     "vitest": "^3.2.0",
     "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "echarts": "^6.1.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

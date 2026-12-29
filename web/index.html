@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>localhouse.dev — Precision Local Infrastructure for the Modern Lakehouse</title>
+    <meta
+      name="description"
+      content="Open-source Rust infrastructure and live in-browser WASM sandbox for testing Databricks Zerobus, Pipe SQL, OpenSharing/Delta Sharing, Apache Iceberg REST, and Lakewatch detections offline."
+    />
+    <meta property="og:title" content="localhouse.dev — Local Infrastructure for the Modern Lakehouse" />
+    <meta
+      property="og:description"
+      content="Live in-browser DuckDB-WASM + Rust Pipe SQL studio, conformance analytics, and single-binary Rust tools for offline lakehouse CI."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://localhouse.dev/" />
+    <meta property="og:image" content="https://localhouse.dev/assets/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("lh-theme");
+          if (t === "dark" || t === "light") {
+            document.documentElement.setAttribute("data-theme", t);
+          } else {
+            document.documentElement.setAttribute("data-theme", "light");
+          }
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
