@@ -80,8 +80,8 @@ export function OpenSharingTab({ onQueryTable }: OpenSharingTabProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0">
         <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r hairline bg-[var(--surface)] flex flex-col">
-          <div className="flex items-center justify-between border-b hairline bg-[var(--surface-alt)] px-4 py-2 font-mono-data text-[11px]">
-            <span className="text-[var(--ink)] font-semibold">
+          <div className="flex flex-col gap-1 border-b hairline bg-[var(--surface-alt)] px-4 py-2.5 font-mono-data text-[11px]">
+            <span className="text-[var(--ink)] font-semibold break-all">
               POST /shares/agent_hub/schemas/core/tables/{active.name}/query
             </span>
             <span style={{ color: "var(--teal)" }}>delta-sharing-capabilities: responseformat=delta</span>
@@ -105,7 +105,7 @@ export function OpenSharingTab({ onQueryTable }: OpenSharingTabProps) {
               Verify SHA-256
             </button>
           </div>
-          <pre className="m-0 p-4 font-mono-data text-[11.5px] leading-[1.58] text-[var(--code-ink)] bg-[var(--code-bg)] border-b hairline overflow-auto">
+          <pre className="m-0 p-4 font-mono-data text-[11.5px] leading-[1.58] text-[var(--code-ink)] bg-[var(--code-bg)] border-b hairline whitespace-pre-wrap break-words">
             {SAMPLE_SKILL}
           </pre>
           <div className="p-4 font-mono-data text-[11px] space-y-2">

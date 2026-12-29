@@ -113,13 +113,14 @@ export function HomePage({ theme, onNavigate, pipesqlReady, duckReady }: HomePag
         textStyle: { color: "#f7f6f2", fontFamily: "JetBrains Mono", fontSize: 11 },
       },
       legend: {
-        right: 8,
+        left: 0,
         top: 0,
         itemWidth: 10,
         itemHeight: 10,
-        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10 },
+        itemGap: 16,
+        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10.5 },
       },
-      grid: { left: 42, right: 44, top: 30, bottom: 38 },
+      grid: { left: 44, right: 46, top: 52, bottom: 32 },
       xAxis: {
         type: "category",
         data: agents,
@@ -612,8 +613,8 @@ export function HomePage({ theme, onNavigate, pipesqlReady, duckReady }: HomePag
             </div>
 
             {/* Live Apache ECharts visualization backed by real DuckDB-WASM query */}
-            <div className="px-4 pt-4 pb-2 flex-1 flex flex-col justify-between min-h-[290px]">
-              <div className="flex items-center justify-between px-1 mb-1">
+            <div className="px-5 pt-4 pb-3 flex-1 flex flex-col justify-center gap-2">
+              <div className="flex items-center justify-between">
                 <span className="font-mono-data text-[10.5px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
                   main.telemetry.events — volume &amp; mean latency by agent_id
                 </span>
@@ -626,7 +627,7 @@ export function HomePage({ theme, onNavigate, pipesqlReady, duckReady }: HomePag
                   <ArrowUpRight size={11} />
                 </button>
               </div>
-              <EChart option={heroChartOption} height={248} />
+              <EChart option={heroChartOption} height={310} />
             </div>
 
             {/* Measured telemetry footer strip */}

@@ -169,7 +169,7 @@ export function LakewatchTab({ theme, onQueryInPipeSql }: LakewatchTabProps) {
               {selectedRule.severity} · {selectedRule.mitre}
             </span>
           </div>
-          <pre className="m-0 border hairline bg-[var(--code-bg)] p-4 font-mono-data text-[12px] leading-[1.6] text-[var(--code-ink)] overflow-x-auto">
+          <pre className="m-0 border hairline bg-[var(--code-bg)] p-4 font-mono-data text-[11.5px] leading-[1.6] text-[var(--code-ink)] whitespace-pre-wrap break-words">
             {selectedRule.pipeSql}
           </pre>
 

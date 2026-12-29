@@ -64,10 +64,13 @@ export function ZerobusTab({ theme, onQueryTable }: ZerobusTabProps) {
       },
       legend: {
         top: 0,
-        right: 8,
-        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10 },
+        left: 0,
+        itemWidth: 10,
+        itemHeight: 10,
+        itemGap: 16,
+        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10.5 },
       },
-      grid: { left: 48, right: 44, top: 32, bottom: 28 },
+      grid: { left: 48, right: 44, top: 50, bottom: 28 },
       xAxis: {
         type: "category",
         data: ordered.map((c) => `v${c.version}`),

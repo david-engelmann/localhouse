@@ -43,9 +43,12 @@ export function ZerobusPage({ theme, onNavigate }: ZerobusPageProps) {
       legend: {
         top: 0,
         left: 0,
-        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10 },
+        itemWidth: 10,
+        itemHeight: 10,
+        itemGap: 16,
+        textStyle: { color: palette.muted, fontFamily: "JetBrains Mono", fontSize: 10.5 },
       },
-      grid: { left: 56, right: 54, top: 36, bottom: 32 },
+      grid: { left: 56, right: 54, top: 54, bottom: 32 },
       xAxis: {
         type: "category",
         data: ZEROBUS_BENCHMARKS.map((b) => b.shortLabel),
