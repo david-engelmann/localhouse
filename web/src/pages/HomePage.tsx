@@ -1011,21 +1011,28 @@ export function HomePage({ theme, onNavigate, pipesqlReady, duckReady }: HomePag
             </table>
           </div>
 
-          {/* Compact Next Lanes row */}
+          {/* Compact Next Lanes row — now shipped on GitHub */}
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border hairline divide-y sm:divide-y-0 sm:divide-x hairline bg-[var(--surface)]">
             {[
-              { tag: "Lane 01 · Planned", name: "localhouse CLI", desc: "Single `localhouse up` orchestrator unifying storage, OAuth/UC identity, and local console." },
-              { tag: "Lane 02 · Planned", name: "vectorhouse-local", desc: "Local Vector Search (Delta-Sync + ANN) and Mosaic AI Gateway routes offline." },
-              { tag: "Lane 03 · Planned", name: "sqlhouse-local", desc: "Wire-compatible `/api/2.0/sql/statements` + UC Volumes powered by DataFusion & pipesql." },
-              { tag: "Lane 04 · Planned", name: "lakeflow-local", desc: "Offline Asset Bundles & DLT DAG/expectation validator emitting SARIF in 200 ms." },
+              { tag: "New · v0.1.0", name: "localhouse-cli", href: "https://github.com/david-engelmann/localhouse-cli", desc: "Single `localhouse up` orchestrator unifying storage, OAuth/UC identity, and local console." },
+              { tag: "New · v0.1.0", name: "vectorhouse-local", href: "https://github.com/david-engelmann/vectorhouse-local", desc: "Local Vector Search (Delta-Sync + ANN) and Mosaic AI Gateway routes offline." },
+              { tag: "New · v0.1.0", name: "sqlhouse-local", href: "https://github.com/david-engelmann/sqlhouse-local", desc: "Wire-compatible `/api/2.0/sql/statements` + UC Volumes powered by DataFusion & pipesql." },
+              { tag: "New · v0.1.0", name: "lakeflow-local", href: "https://github.com/david-engelmann/lakeflow-local", desc: "Offline Asset Bundles & DLT DAG/expectation validator emitting SARIF in 200 ms." },
             ].map((lane) => (
-              <div key={lane.name} className="p-5">
-                <div className="font-mono-data text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1.5">
-                  {lane.tag}
+              <a
+                key={lane.name}
+                href={lane.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group p-5 block hover:bg-[var(--surface-alt)] transition-colors"
+              >
+                <div className="flex items-center justify-between font-mono-data text-[10px] uppercase tracking-[0.12em] mb-1.5">
+                  <span style={{ color: "var(--teal)" }}>{lane.tag}</span>
+                  <ArrowUpRight size={12} className="text-[var(--ink-muted)] group-hover:text-[var(--accent)]" />
                 </div>
-                <div className="text-[14px] font-semibold text-[var(--ink)] mb-1">{lane.name}</div>
+                <div className="text-[14px] font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors mb-1">{lane.name}</div>
                 <p className="text-[12.5px] leading-[1.55] text-[var(--ink-secondary)]">{lane.desc}</p>
-              </div>
+              </a>
             ))}
           </div>
         </div>

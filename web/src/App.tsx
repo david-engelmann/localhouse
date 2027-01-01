@@ -17,6 +17,20 @@ export function App() {
   const [duckStatus, setDuckStatus] = useState<DuckStatus>(dataEngine.getStatus());
 
   useEffect(() => {
+    const titles: Record<string, string> = {
+      home: "localhouse.dev — Local Infrastructure for the Modern Lakehouse",
+      "zerobus-home": "Zerobus Local (zerobusd) — localhouse.dev",
+      "sandbox/pipesql": "Pipe SQL + DuckDB Studio — localhouse.dev",
+      "sandbox/zerobus": "Zerobus Ingest Sandbox — localhouse.dev",
+      "sandbox/icegauge": "Icegauge Conformance Matrix — localhouse.dev",
+      "sandbox/lakewatch": "Lakewatch Detection Studio — localhouse.dev",
+      "sandbox/opensharing": "OpenSharing v2 Protocol Studio — localhouse.dev",
+    };
+    const key = route.page === "sandbox" ? `sandbox/${route.tab}` : route.page;
+    document.title = titles[key] ?? titles.home;
+  }, [route]);
+
+  useEffect(() => {
     void initPipesql()
       .then(() => setPipesqlReady(true))
       .catch((err) => console.error("pipesql-wasm init failed:", err));
